@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space and scientists</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100%; 
+            overflow-y: auto; 
+            background-color: #050505;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        #particles-js {
+            position: fixed; 
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh; 
+            color: white;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 3rem;
+            text-shadow: 0 0 20px rgba(255,255,255,0.5);
+            margin-top: 10vh; 
+        }
+
+        .card {
+            position: relative; 
+            width: 800px;
+            margin: 40px auto;
+            padding: 60px 20px 30px 20px; 
+            background: white;
+            color: #333;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .card img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 50%; 
+            position: absolute;
+            top: -50px; 
+            left: 50%;
+            transform: translateX(-50%); 
+            border: 4px solid #ffd700;
+        }
+
+        .card h3 { margin: 10px 0; }
+        .card p { font-size: 1rem; color: #555; line-height: 1.4; }
+
+        .rating-section { margin: 50px 0; color: white; }
+        .stars { display: flex; flex-direction: row-reverse; justify-content: center; font-size: 2.5rem; }
+        .stars input { display: none; }
+        .stars label { cursor: pointer; color: #444; transition: 0.2s; }
+        .stars input:checked ~ label, .stars label:hover, .stars label:hover ~ label { color: #ffd700; }
+
+        button {
+            margin-top: 15px;
+            padding: 10px 30px;
+            cursor: pointer;
+            border-radius: 5px;
+            border: none;
+            background: #ffd700;
+            font-weight: bold;
+        } 
+
+        #quiz-container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            max-width: 450px;
+            width: 90%;
+            text-align: center;
+            transition: all 0.5s ease; 
+        }
+        .fade-in {
+            animation: fadeIn 0.6s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 0.5s ease-in-out;
+        }
+
+        .hidden {
+            display: none !important;
+            opacity: 0;
+            transform: scale(0.8);
+        }
+
+        .question {
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            color: #2c3e50;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option-btn {
+            padding: 15px;
+            border: 2px solid #edf2f7;
+            border-radius: 12px;
+            background: #f8fafc;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: #edf2f7;
+            border-color: #cbd5e0;
+            transform: translateY(-2px);
+        }
+
+        .option-btn:disabled { 
+            cursor: default;
+         }
+
+        .correct {
+            background-color: #c6f6d5 !important;
+            border-color: #48bb78 !important;
+            color: #22543d;
+        }
+
+        .wrong {
+            background-color: #fed7d7 !important;
+            border-color: #f56565 !important;
+            color: #742a2a;
+        }
+
+        .control-btn {
+            position: fixed;
+            top: 20px;
+            padding: 10px 25px;
+            border-radius: 30px;
+            border: none;
+            background: #4a90e2;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+        }
+ 
+        #result {
+            font-size: 1.8rem;
+            color: #2d3748;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="particles-js"></div>
+
+    <div class="content">
+        <h1>Космические герои</h1>
+
+        <div class="card">
+            <img src="https://yandex-images.clstorage.net/4QhwX9204/2a3a16rlUo/LqOjw9bdbk5dphnmP959Xt5AvYkZR_4C2nuRhgm87ZJ-3cP1Mo2uNGprpPauY5g_Jo69fwhoVUhh51YL27cbK2Cn5o-RmHUWC-QFsjfdeFzDHf6YBR36X8A5zd1M47Sddo2qm0ev3VgQXNzX1hzTPX_f7zMXeUUvDPEzRbHpMjsfr5bY0_4aRUGReu8XwntXxSmjjikOxFr0ecrqSoiZ9xfPmJ1Hi_pfLGPc3fcR2hJayP0faklEOD6mLniB-Dw4Kqm78sXXAkdfg0flJNhIeesso4cCGtFn1nP63U6Ss8o067ypSqvvSBVI_9PLBuUuS93cJ3ViehY7sCFTvOIyER-4hNLq3A9HXoJZzy7yalrRJ7u8KSTZZP1Fx8VqvbDDAPqhlGit7GI9Xv748zHsKFT02BNrUlIKPJ0EYp3wLxEuiK3E_N8lSnSdcfgU5X5y7wiKtToM_njFTOPbdpGezDPOpYBBh91NHWH4xPkf7j5mz-0ze0ReIxyCK3ycyy0PEJCw6Nf7BnRNrULlOthocecsoI4MGtZ8_VLD5Ei2tuE0_L2NQKTvSixlxMLqAesGRvn9IXZ6QDUkogFzptE-OB2Qsfjg2A9BSbBu8zLZSHrqB7aKGy3WRNBx2ch0m7bTE_egsUu03GklV9359yjwP1v1_jpuSFoZMaEWQbr7Ig8pm6Tn6NY1TVu3bfsT3E1Z0xqhvCER-0fYfvncRLSu4yH_ooVPu_d-M0Tt6PsU4jVkweYjfEp7NwCwCESF2QgsALWVxObZM3FfrH7QPP54fvcanpo0Ett_9mfU6Xm6tO0025yTc6TSQjh-2NXmGP4tdvTTLVNqVjQymjhbosMbGACLguvX6QJvVqZY9BrIVXXjK5q9HAXDUMRQ-914n6LzKdKgtXeX0l0bTfnf0j3lMnXCyQhwWloJGbIDYIbbCQA9tbbgwNsMb2qwWf0d3VZSyBeKpjU95U7YU8bpUJE" alt="К. Циолковский">
+            <h3>Константин Циолковский</h3>
+            <p>Константин Эдуардович Циолковский(1857-1935) — основоположник теоретической космонавтики, его вклад в эту область науки и техники трудно переоценить. Многие его идеи и расчёты легли в основу современных ракетно-космических технологий. 
+             Некоторые ключевые достижения Циолковского в космонавтике:
+             
+             1. Обоснование использования ракет для космических полётов. 
+             2. Формула реактивного движения (формула Циолковского). 
+             3. Идея многоступенчатых ракет («ракетных поездов»).
+             4. Основы конструкции жидкостного ракетного двигателя. 
+             5.Идея выхода в открытый космос.
+             <a href="https://vk.com/away.php?to=https%3A%2F%2F1010goshann.github.io%2FTsiolkovskiy%2F&utf=1">Подробнее о К. Циолковском</a>
+            </p>
+        </div>
+
+        <div class="card">
+            <img src="https://avatars.mds.yandex.net/i?id=50fbab8872e6c6643230597a181b434fdbed17be-4146412-images-thumbs&n=13" alt="Королев">
+            <h3>Сергей Королев</h3>
+            <p>Сергей Павлович Королёв (1906–1966) — советский учёный, конструктор ракетно-космических систем, один из основоположников практической космонавтики. Его деятельность заложила основы для развития ракетно-космической отрасли СССР и сделала страну передовой ракетно-космической державой 
+             Основные достижения Королёва в космонавтике:
+            
+
+            1. Создание первой в мире межконтинентальной баллистической ракеты Р-7
+            2. Запуск первого искусственного спутника Земли
+            3. Создание космических кораблей «Восток» и «Восход».
+            4. Первый пилотируемый полёт
+            5. Первый выход человека в открытый космос
+            <a href="https://vk.com/away.php?to=https%3A%2F%2F1010goshann.github.io%2FKorolev%2F&utf=1">Подробнее о С. Королеве</a>
+            </p>
+        </div>
+
+        
+    <button class="control-btn" onclick="toggleSite()">Скрыть тест</button>
+
+    <div id="quiz-container" class="fade-in">
+        <div id="quiz-content">
+            <div id="question-box">
+                <div class="question" id="question-text">Загрузка...</div>
+                <div class="options" id="options-container"></div>
+            </div>
+            <div id="result" class="hidden"></div>
+        </div>
+    </div>
+        <div class="rating-section">
+            <h3>Если вам не трудно, то можете оценить сайт</h3>
+         
+            <form action="https://formspree.io/f/mqenyadq" method="POST">
+                <div class="stars">
+                    <input type="radio" name="rating" value="5" id="5"><label for="5">★</label>
+                    <input type="radio" name="rating" value="4" id="4"><label for="4">★</label>
+                    <input type="radio" name="rating" value="3" id="3"><label for="3">★</label>
+                    <input type="radio" name="rating" value="2" id="2"><label for="2">★</label>
+                    <input type="radio" name="rating" value="1" id="1"><label for="1">★</label>
+                </div>
+                <button type="submit">Отправить</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        alert("Добро пожаловать, пользователь!")
+        particlesJS("particles-js", {
+            "particles": {
+                "number": { "value": 100, "density": { "enable": true, "value_area": 800 } },
+                "color": { "value": "#ffffff" },
+                "shape": { "type": "circle" },
+                "opacity": { "value": 0.5, "random": true },
+                "size": { "value": 3, "random": true },
+                "line_linked": { "enable": false }, 
+                "move": { "enable": true, "speed": 1, "direction": "none", "random": true, "out_mode": "out" }
+            },
+            "interactivity": {
+                "detect_on": "canvas",
+                "events": { "onhover": { "enable": true, "mode": "grab" }, "onclick": { "enable": true, "mode": "push" } }
+            },
+            "retina_detect": true 
+        });
+
+           const quizData = [
+            { q: "1. В каком году была опубликована в журнале «Научное обозрение» формула движения ракет?", a: ["1903", "1904", "1905"], correct: 0 },
+            { q: "2. В чем заключалась идея Циолковского для получения космической скорости?", a: ["Многоступенчатые ракеты", "Новое топливо", "Особая форма ракеты"], correct: 0 },
+            { q: "3. В каком труде изложил свою идею про освоения космоса Циолковский?", a: ["Космические аппараты ", "Учение о космосе", "Исследование мировых пространств реактивными приборами"], correct: 2 },
+            { q: "4. Какая была первая меж. континентальная ракета, созданная Сергеем Королевым?", a: ["РН-28", "Р-7", "Р-8"], correct: 1 },
+            { q: "5. Первый самостоятельный проект Сергея Королева?", a: ["Макет ракеты Р-1", " Безмоторный самолёт К‑5", "Дрон 'Shahed' "], correct: 1 },
+            { q: "6.  В каком году Сергей Королев разработал проект экспериментальной управляемой крылатой ракеты К‑212?", a: ["1934", "1936", "1935"], correct: 0 },
+            { q: "7.  Первый советский аналог немецкой ракеты 'Фау' ?", a: ["Р-5", "P-3", "Р-1"], correct: 2 }
+        ];
+
+        let currentQuestion = 0;
+        let a = 0;
+
+        const container = document.getElementById('quiz-container');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const resultDiv = document.getElementById('result');
+        const questionBox = document.getElementById('question-box');
+
+        function loadQuestion() {
+            
+            questionBox.classList.remove('fade-in');
+            void questionBox.offsetWidth; 
+            questionBox.classList.add('fade-in');
+
+            const currentData = quizData[currentQuestion];
+            questionText.innerText = currentData.q;
+            optionsContainer.innerHTML = "";
+
+            currentData.a.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.innerText = option;
+                button.classList.add('option-btn');
+                button.onclick = () => checkAnswer(index, button);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function checkAnswer(selectedIndex, clickedButton) {
+            const correctIndex = quizData[currentQuestion].correct;
+            const allButtons = document.querySelectorAll('.option-btn');
+
+
+allButtons.forEach(btn => btn.disabled = true);
+
+            if (selectedIndex === correctIndex) {
+                clickedButton.classList.add('correct', 'pulse'); 
+                a++;
+            } else {
+                clickedButton.classList.add('wrong', 'shake'); 
+                allButtons[correctIndex].classList.add('correct');
+            }
+
+            // delay
+            setTimeout(() => {
+                currentQuestion++;
+                if (currentQuestion < quizData.length) {
+                    loadQuestion();
+                } else {
+                    showResult();
+                }
+            }, 1200);
+        }
+
+        function showResult() {
+            questionBox.classList.add('hidden');
+            resultDiv.classList.remove('hidden');
+            resultDiv.classList.add('fade-in');
+            resultDiv.innerHTML = `Готово! Результат: ${a}/${quizData.length}`;
+        }
+
+        function toggleSite() {
+            const btn = document.querySelector('.control-btn');
+            if (container.classList.contains('hidden')) {
+                container.classList.remove('hidden');
+                btn.innerText = "Скрыть тест";
+            } else {
+                container.classList.add('hidden');
+                btn.innerText = "Пройти тест по теме ";
+            }
+        }
+
+        loadQuestion();
+    </script>
+    </script>
+</body>
+</html>
